@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Boardroom</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#11161d;
+  --bg-panel:#171d26;
+  --bg-panel-2:#1c2330;
+  --border:#2b3444;
+  --gold:#c9a24b;
+  --text:#eae6da;
+  --text-dim:#8d96a5;
+  --crimson:#b3564a;
+  --green:#6f9a5a;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 50% -10%, #1c2434 0%, var(--bg) 55%);
+  color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;
+  padding:32px 20px 80px;
+  min-height:100vh;
+}
+.wrap{max-width:900px;margin:0 auto;}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  color:var(--gold);
+  text-align:center;
+  margin-bottom:10px;
+}
+h1.title{
+  font-family:'Fraunces',serif;
+  font-size:44px;
+  font-weight:700;
+  text-align:center;
+  margin:0 0 8px;
+  letter-spacing:-.01em;
+}
+.tagline{
+  text-align:center;
+  color:var(--text-dim);
+  font-size:15px;
+  max-width:520px;
+  margin:0 auto 36px;
+  line-height:1.5;
+}
+
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:26px;
+  margin-bottom:22px;
+}
+label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--gold);
+  margin:16px 0 6px;
+}
+label:first-child{margin-top:0;}
+textarea,input{
+  width:100%;
+  background:var(--bg-panel-2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:14px;
+  padding:10px 12px;
+  resize:vertical;
+}
+textarea:focus,input:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+button.primary{
+  margin-top:22px;
+  width:100%;
+  background:var(--gold);
+  color:#1a1508;
+  border:none;
+  border-radius:6px;
+  padding:14px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  letter-spacing:.1em;
+  font-weight:500;
+  cursor:pointer;
+  transition:filter .15s;
+}
+button.primary:hover{filter:brightness(1.08);}
+button.primary:disabled{opacity:.5;cursor:default;}
+button.ghost{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-dim);
+  border-radius:6px;
+  padding:10px 16px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  cursor:pointer;
+}
+button.ghost:hover{color:var(--text);border-color:var(--gold);}
+
+/* Table */
+.table-wrap{display:flex;justify-content:center;margin:10px 0 30px;}
+.table-svg{width:100%;max-width:420px;height:auto;}
+.seat-label{font-family:'IBM Plex Mono',monospace;font-size:9px;fill:var(--text-dim);}
+.seat-dot{transition:r .3s, fill-opacity .3s;}
+
+/* Section headers */
+h2.sec{
+  font-family:'Fraunces',serif;
+  font-size:20px;
+  font-weight:600;
+  margin:0 0 4px;
+}
+.sec-sub{color:var(--text-dim);font-size:12.5px;margin-bottom:18px;}
+
+/* Agent cards */
+.agents-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.agent-card{
+  background:var(--bg-panel-2);
+  border:1px solid var(--border);
+  border-left:3px solid var(--c,#555);
+  border-radius:6px;
+  padding:14px 16px;
+  min-height:64px;
+}
+.agent-name{font-weight:600;font-size:13.5px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+.agent-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--c,var(--gold));}
+.agent-verdict{font-size:12.5px;color:var(--text-dim);font-style:italic;margin-bottom:4px;}
+.agent-reasoning{font-size:12.5px;line-height:1.5;color:var(--text);}
+.pulse{opacity:.45;font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--text-dim);}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:.9}}
+.pulse span{animation:blink 1.2s infinite;}
+
+/* Debate transcript */
+.turn{
+  display:flex;
+  gap:12px;
+  margin-bottom:14px;
+  opacity:0;
+  animation:fadein .4s forwards;
+}
+@keyframes fadein{to{opacity:1}}
+.turn-badge{
+  flex:0 0 auto;
+  width:34px;height:34px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  font-weight:600;
+  color:#111;
+  background:var(--c,#888);
+}
+.turn-body{flex:1;}
+.turn-name{font-weight:600;font-size:12.5px;color:var(--c,var(--text));margin-bottom:2px;}
+.turn-msg{font-size:13.5px;line-height:1.5;color:var(--text);}
+
+/* Verdict */
+.rec-banner{
+  border-radius:8px;
+  padding:18px 20px;
+  margin-bottom:20px;
+  font-family:'Fraunces',serif;
+  font-size:22px;
+  font-weight:600;
+  text-align:center;
+  border:1px solid var(--border);
+}
+.rec-go{background:rgba(111,154,90,.12);color:var(--green);border-color:var(--green);}
+.rec-pivot{background:rgba(201,162,75,.12);color:var(--gold);border-color:var(--gold);}
+.rec-no{background:rgba(179,86,74,.12);color:var(--crimson);border-color:var(--crimson);}
+
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.score-label{width:150px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);flex-shrink:0;}
+.score-track{flex:1;height:8px;background:var(--bg-panel-2);border-radius:4px;overflow:hidden;}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--gold),#e8c97a);border-radius:4px;transition:width .8s ease;}
+.score-num{width:32px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);}
+
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+.swot-box{background:var(--bg-panel-2);border:1px solid var(--border);border-radius:6px;padding:14px 16px;}
+.swot-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;margin-bottom:8px;}
+.swot-box ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text);}
+.t-strength .swot-title{color:var(--green);}
+.t-weakness .swot-title{color:var(--crimson);}
+.t-risk .swot-title{color:#c98a4b;}
+.t-opp .swot-title{color:#6ba0c9;}
+
+.action-list{margin:0;padding-left:0;list-style:none;}
+.action-list li{
+  display:flex;gap:12px;margin-bottom:10px;font-size:13.5px;line-height:1.5;
+}
+.action-num{
+  flex:0 0 auto;width:22px;height:22px;border-radius:5px;
+  background:var(--bg-panel-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);
+}
+
+.market-text{font-size:13.5px;line-height:1.6;color:var(--text);}
+
+.btn-row{display:flex;gap:12px;justify-content:center;margin-top:24px;}
+.error-box{
+  background:rgba(179,86,74,.12);border:1px solid var(--crimson);color:#f0c9c4;
+  padding:14px 16px;border-radius:6px;font-size:13px;margin-bottom:16px;
+}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">CONFIDENTIAL &mdash; BOARD REVIEW SESSION · GOOGLE ADK + MCP</div>
+  <h1 class="title">AI Boardroom</h1>
+  <p class="tagline">Present your idea. Seven ADK agents — an investor, a CTO, a marketer, an operator, a risk officer, a competitive analyst, and a devil's advocate — independently assess it via a Google ADK multi-agent pipeline, using a custom MCP server for market intelligence, then debate and hand down a verdict.</p>
+
+  <div class="panel" id="form-panel">
+    <h2 class="sec" style="margin-bottom:16px;">Brief the board</h2>
+    <label>The idea</label>
+    <textarea id="f-idea" rows="2" placeholder="e.g. An app that helps college students share and organize study notes by course"></textarea>
+    <label>Problem it solves</label>
+    <textarea id="f-problem" rows="2" placeholder="What pain point does this address?"></textarea>
+    <div class="row2">
+      <div>
+        <label>Target audience</label>
+        <input id="f-audience" placeholder="e.g. College students, ages 18-22">
+      </div>
+      <div>
+        <label>Market / geography</label>
+        <input id="f-market" placeholder="e.g. India, tier-1 & tier-2 universities">
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>Budget</label>
+        <input id="f-budget" placeholder="e.g. ₹50,000 bootstrap, no funding yet">
+      </div>
+      <div>
+        <label>Team size</label>
+        <input id="f-team" placeholder="e.g. 2 co-founders, both students">
+      </div>
+    </div>
+    <button class="primary" id="convene-btn" onclick="conveneBoard()">CONVENE THE BOARD</button>
+  </div>
+
+  <div id="error-slot"></div>
+
+  <!-- TABLE -->
+  <div class="panel hidden" id="table-panel">
+    <h2 class="sec">The Board</h2>
+    <p class="sec-sub" id="table-status">Reviewing your brief...</p>
+    <div class="table-wrap">
+      <svg viewBox="0 0 400 400" class="table-svg" id="table-svg">
+        <ellipse cx="200" cy="200" rx="120" ry="80" fill="#1c2330" stroke="#2b3444" stroke-width="2"/>
+        <text x="200" y="205" text-anchor="middle" class="seat-label" style="font-size:10px;letter-spacing:.1em;">BOARDROOM</text>
+      </svg>
+    </div>
+    <div class="agents-grid" id="agents-grid"></div>
+  </div>
+
+  <!-- DEBATE -->
+  <div class="panel hidden" id="debate-panel">
+    <h2 class="sec">The Debate</h2>
+    <p class="sec-sub">Where the board disagrees, and why.</p>
+    <div id="debate-thread"></div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="panel hidden" id="verdict-panel">
+    <h2 class="sec">The Verdict</h2>
+    <p class="sec-sub">The board's consolidated recommendation.</p>
+    <div id="verdict-content"></div>
+  </div>
+
+  <div class="btn-row hidden" id="action-row">
+    <button class="ghost" onclick="downloadTranscript()">Download full transcript</button>
+    <button class="ghost" onclick="location.reload()">New session</button>
+  </div>
+
+</div>
+
+<script>
+// This frontend talks to the FastAPI service in api/main.py, which runs the
+// real Google ADK multi-agent pipeline (agent/board_agents.py) backed by the
+// custom MCP server (mcp_server/server.py). No AI calls happen in the browser.
+const API_BASE = window.BOARDROOM_API_BASE || "http://localhost:8000";
+
+const AGENTS = [
+  {id:'investor',  key:'investor',   name:'The Investor',            color:'#c9a24b', angle:270},
+  {id:'cto',       key:'cto',        name:'The CTO',                 color:'#5b9bb0', angle:322},
+  {id:'marketing', key:'marketing',  name:'The Marketing Chief',      color:'#b073a8', angle:14},
+  {id:'operations',key:'operations', name:'The Ops Director',         color:'#6f9a5a', angle:346},
+  {id:'risk',      key:'risk',       name:'The Risk Officer',         color:'#b3564a', angle:198},
+  {id:'competitor',key:'competitor', name:'The Competitive Analyst',  color:'#a3a35a', angle:126},
+  {id:'devil',     key:'devil',      name:"The Devil's Advocate",     color:'#8a6fb0', angle:90},
+];
+
+let boardState = {brief:null, initial:{}, debate:[], verdict:null};
+
+function showError(msg){
+  document.getElementById('error-slot').innerHTML =
+    `<div class="error-box">${msg} <button class="ghost" style="margin-left:8px;" onclick="conveneBoard()">Retry</button></div>`;
+}
+
+async function conveneBoard(){
+  document.getElementById('error-slot').innerHTML = '';
+  const brief = {
+    idea: document.getElementById('f-idea').value.trim(),
+    problem: document.getElementById('f-problem').value.trim(),
+    audience: document.getElementById('f-audience').value.trim(),
+    market: document.getElementById('f-market').value.trim(),
+    budget: document.getElementById('f-budget').value.trim(),
+    team: document.getElementById('f-team').value.trim(),
+  };
+  if(!brief.idea){ showError("The board needs at least the idea itself before it can convene."); return; }
+  boardState.brief = brief;
+
+  document.getElementById('convene-btn').disabled = true;
+  document.getElementById('convene-btn').textContent = 'CONVENING...';
+  document.getElementById('table-panel').classList.remove('hidden');
+  document.getElementById('table-panel').scrollIntoView({behavior:'smooth'});
+  document.getElementById('table-status').textContent = 'The ADK pipeline is running — 7 agents in parallel, then debate, then verdict...';
+
+  drawSeats();
+  renderAgentSkeletons();
+
+  try{
+    const res = await fetch(`${API_BASE}/convene`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(brief)
+    });
+    if(!res.ok){
+      const errBody = await res.json().catch(()=>({detail:'Unknown error'}));
+      throw new Error(errBody.detail || `Server returned ${res.status}`);
+    }
+    const data = await res.json();
+
+    boardState.initial = data.initial;
+    AGENTS.forEach(a => renderAgentCard(a, data.initial[a.key]));
+    document.getElementById('table-status').textContent = 'Initial assessments complete.';
+
+    boardState.debate = data.debate || [];
+    document.getElementById('debate-panel').classList.remove('hidden');
+    renderDebate(boardState.debate);
+    document.getElementById('debate-panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    boardState.verdict = data.verdict;
+    document.getElementById('verdict-panel').classList.remove('hidden');
+    renderVerdict(boardState.verdict);
+    document.getElementById('verdict-panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    document.getElementById('action-row').classList.remove('hidden');
+  }catch(e){
+    showError(`Could not reach the board: ${e.message}. Is the API running at ${API_BASE}?`);
+  }finally{
+    document.getElementById('convene-btn').textContent = 'CONVENE THE BOARD';
+    document.getElementById('convene-btn').disabled = false;
+  }
+}
+
+function drawSeats(){
+  const svg = document.getElementById('table-svg');
+  AGENTS.forEach(agent => {
+    const rad = agent.angle * Math.PI/180;
+    const cx = 200 + 150*Math.cos(rad);
+    const cy = 200 + 100*Math.sin(rad);
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.innerHTML = `<circle class="seat-dot" id="seat-${agent.id}" cx="${cx}" cy="${cy}" r="9" fill="${agent.color}" fill-opacity="0.25"/>
+      <text x="${cx}" y="${cy+22}" text-anchor="middle" class="seat-label">${agent.name.replace('The ','')}</text>`;
+    svg.appendChild(g);
+  });
+}
+
+function litSeat(id){
+  const dot = document.getElementById('seat-'+id);
+  if(dot){ dot.setAttribute('r','13'); dot.setAttribute('fill-opacity','1'); }
+}
+
+function renderAgentSkeletons(){
+  const grid = document.getElementById('agents-grid');
+  grid.innerHTML = AGENTS.map(a => `
+    <div class="agent-card" id="card-${a.id}" style="--c:${a.color}">
+      <div class="agent-name">${a.name}</div>
+      <div class="pulse">analyzing<span>...</span></div>
+    </div>`).join('');
+}
+
+function renderAgentCard(agent, result){
+  litSeat(agent.id);
+  const card = document.getElementById('card-'+agent.id);
+  if(!result || result.error){
+    card.innerHTML = `<div class="agent-name">${agent.name}</div><div class="agent-reasoning">This advisor's response could not be parsed.</div>`;
+    return;
+  }
+  card.innerHTML = `
+    <div class="agent-name"><span>${agent.name}</span><span class="agent-score">${result.score}/10</span></div>
+    <div class="agent-verdict">"${result.verdict}"</div>
+    <div class="agent-reasoning">${result.reasoning}</div>`;
+}
+
+function renderDebate(turns){
+  const thread = document.getElementById('debate-thread');
+  thread.innerHTML = '';
+  turns.forEach((turn, i) => {
+    const agent = AGENTS.find(a => a.name === turn.agent) || {color:'#888', name:turn.agent};
+    const initials = (agent.name||'??').replace('The ','').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const div = document.createElement('div');
+    div.className = 'turn';
+    div.style.animationDelay = (i*0.12)+'s';
+    div.innerHTML = `
+      <div class="turn-badge" style="--c:${agent.color}">${initials}</div>
+      <div class="turn-body">
+        <div class="turn-name" style="--c:${agent.color}">${agent.name}</div>
+        <div class="turn-msg">${turn.message}</div>
+      </div>`;
+    thread.appendChild(div);
+  });
+}
+
+function renderVerdict(v){
+  if(!v || v.error){
+    document.getElementById('verdict-content').innerHTML = '<div class="error-box">The chairperson\'s verdict could not be parsed. Try convening again.</div>';
+    return;
+  }
+  const recClass = v.recommendation === 'GO' ? 'rec-go' : v.recommendation === 'NO-GO' ? 'rec-no' : 'rec-pivot';
+  const scoreLabels = {
+    market_potential:'Market Potential', technical_feasibility:'Technical Feasibility',
+    execution_readiness:'Execution Readiness', competitive_moat:'Competitive Moat', timing:'Timing'
+  };
+  const scoresHtml = Object.entries(v.scorecard||{}).map(([k,val]) => `
+    <div class="score-row">
+      <div class="score-label">${scoreLabels[k]||k}</div>
+      <div class="score-track"><div class="score-fill" style="width:${val*10}%"></div></div>
+      <div class="score-num">${val}/10</div>
+    </div>`).join('');
+
+  const swot = (title, cls, items) => `
+    <div class="swot-box ${cls}">
+      <div class="swot-title">${title}</div>
+      <ul>${(items||[]).map(i=>`<li>${i}</li>`).join('')}</ul>
+    </div>`;
+
+  document.getElementById('verdict-content').innerHTML = `
+    <div class="rec-banner ${recClass}">${v.recommendation}</div>
+    <p class="market-text" style="text-align:center;margin-top:-8px;margin-bottom:22px;">${v.recommendation_reason}</p>
+
+    <h2 class="sec" style="font-size:15px;">Market Analysis</h2>
+    <p class="market-text" style="margin-bottom:22px;">${v.market_analysis}</p>
+
+    <h2 class="sec" style="font-size:15px;">Startup Scorecard</h2>
+    <div style="margin-bottom:22px;">${scoresHtml}</div>
+
+    <div class="swot-grid">
+      ${swot('STRENGTHS','t-strength', v.strengths)}
+      ${swot('WEAKNESSES','t-weakness', v.weaknesses)}
+      ${swot('RISKS','t-risk', v.risks)}
+      ${swot('OPPORTUNITIES','t-opp', v.opportunities)}
+    </div>
+
+    <h2 class="sec" style="font-size:15px;margin-top:22px;">Action Plan</h2>
+    <ul class="action-list">
+      ${(v.action_plan||[]).map((step,i)=>`<li><div class="action-num">${i+1}</div><div>${step}</div></li>`).join('')}
+    </ul>
+  `;
+}
+
+function downloadTranscript(){
+  const b = boardState.brief;
+  let out = `AI BOARDROOM — SESSION TRANSCRIPT\n${'='.repeat(40)}\n\n`;
+  out += `IDEA: ${b.idea}\nPROBLEM: ${b.problem}\nAUDIENCE: ${b.audience}\nMARKET: ${b.market}\nBUDGET: ${b.budget}\nTEAM: ${b.team}\n\n`;
+  out += `${'='.repeat(40)}\nINDEPENDENT ASSESSMENTS\n${'='.repeat(40)}\n\n`;
+  AGENTS.forEach(a => {
+    const r = boardState.initial[a.key];
+    if(!r || r.error) return;
+    out += `${a.name} — ${r.score}/10\n"${r.verdict}"\n${r.reasoning}\n\n`;
+  });
+  out += `${'='.repeat(40)}\nBOARD DEBATE\n${'='.repeat(40)}\n\n`;
+  boardState.debate.forEach(t => { out += `${t.agent}: ${t.message}\n\n`; });
+  if(boardState.verdict && !boardState.verdict.error){
+    const v = boardState.verdict;
+    out += `${'='.repeat(40)}\nFINAL VERDICT: ${v.recommendation}\n${'='.repeat(40)}\n\n`;
+    out += `${v.recommendation_reason}\n\nMARKET ANALYSIS:\n${v.market_analysis}\n\n`;
+    out += `SCORECARD:\n` + Object.entries(v.scorecard||{}).map(([k,val])=>`  ${k}: ${val}/10`).join('\n') + '\n\n';
+    out += `STRENGTHS:\n` + (v.strengths||[]).map(s=>`  - ${s}`).join('\n') + '\n\n';
+    out += `WEAKNESSES:\n` + (v.weaknesses||[]).map(s=>`  - ${s}`).join('\n') + '\n\n';
+    out += `RISKS:\n` + (v.risks||[]).map(s=>`  - ${s}`).join('\n') + '\n\n';
+    out += `OPPORTUNITIES:\n` + (v.opportunities||[]).map(s=>`  - ${s}`).join('\n') + '\n\n';
+    out += `ACTION PLAN:\n` + (v.action_plan||[]).map((s,i)=>`  ${i+1}. ${s}`).join('\n') + '\n';
+  }
+  const blob = new Blob([out], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ai_boardroom_transcript.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
